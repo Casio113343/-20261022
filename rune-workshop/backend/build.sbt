@@ -9,5 +9,6 @@ libraryDependencies ++= Seq(
   "org.http4s" %% "http4s-circe" % "0.23.30",
   "io.circe" %% "circe-parser" % "0.14.10",
   "io.circe" %% "circe-generic" % "0.14.10",
+  "org.postgresql" % "postgresql" % "42.7.9",
   "org.typelevel" %% "munit-cats-effect" % "2.0.0" % Test
 )
