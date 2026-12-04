@@ -55,9 +55,9 @@ export function useCampaign() {
     } finally { setBusy(null); }
   }
 
-  function start() {
+  function start(pressure = false) {
     return perform("start", async () => {
-      const reply = await startCity();
+      const reply = await startCity(pressure);
       if (!reply.city) throw new Error(reply.error ?? "无法开启战役。");
       remember(reply.city.id);
       setPreview(undefined);

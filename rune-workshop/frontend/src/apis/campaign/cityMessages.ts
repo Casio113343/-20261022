@@ -3,7 +3,7 @@ import type { Advice, City, Plan, TurnRecord } from "../../pages/City/objects/Ci
 type CityReply = Readonly<{ city: City | null; error: string | null }>;
 export type TurnReply = CityReply & Readonly<{ record: TurnRecord | null }>;
 type AdviceReply = Readonly<{ options: readonly Advice[]; error: string | null }>;
-type Message = "StartCityMessage" | "OpenCityMessage" | "PreviewTurnMessage" | "DeployTurnMessage" | "AdviseCityMessage";
+type Message = "StartCityMessage" | "StartPressureCityMessage" | "OpenCityMessage" | "PreviewTurnMessage" | "DeployTurnMessage" | "AdviseCityMessage";
 
 async function send<T>(message: Message, data: unknown, signal?: AbortSignal): Promise<T> {
   const route = message.replace(/Message$/, "").toLowerCase();
@@ -14,8 +14,8 @@ async function send<T>(message: Message, data: unknown, signal?: AbortSignal): P
   return response.json() as Promise<T>;
 }
 
-export function startCity(): Promise<CityReply> {
-  return send("StartCityMessage", {});
+export function startCity(pressure: boolean): Promise<CityReply> {
+  return send(pressure ? "StartPressureCityMessage" : "StartCityMessage", {});
 }
 export function openCity(id: string, signal: AbortSignal): Promise<CityReply> {
   return send("OpenCityMessage", { id }, signal);

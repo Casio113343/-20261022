@@ -7,6 +7,43 @@ import services.runes.objects.*
 import services.runes.utils.DispatchRules
 
 final class CityRulesSuite extends FunSuite:
+  test("high pressure has a winning eight-day strategy with maintenance and consecutive final supply") {
+    import ConverterMode.*
+    val plans = Vector(
+      DispatchPlan(3, 2, 1, false),
+      DispatchPlan(4, 1, 0, false, Some(Overdrive)),
+      DispatchPlan(4, 2, -1, true),
+      DispatchPlan(3, 2, 0, false, Some(Service)),
+      DispatchPlan(4, 2, 0, true, Some(Overdrive)),
+      DispatchPlan(3, 1, 0, false),
+      DispatchPlan(4, 2, 1, false, Some(Overdrive)),
+      DispatchPlan(4, 2, -1, true)
+    )
+    val states = plans.scanLeft(CityRules.pressureInitial) { (state, plan) =>
+      val day = CityRules.day(state).getOrElse(fail("unexpected end"))
+      val reading = DispatchRules.evaluate(day.spec, plan).fold(error => fail(s"day ${day.number}: $error"), identity)
+      CityRules.settle(state, day, plan, reading)
+    }
+    assertEquals(states(4).wear, Some(0))
+    assertEquals(states(6).wardReserve, 0)
+    assertEquals(states(7).wear, Some(4))
+    assertEquals(CityRules.stage(states.last), CityStage.Saved)
+    val daySeven = CityRules.day(states(6)).getOrElse(fail("missing final"))
+    val altered = states.last.copy(history = states.last.history.updated(6,
+      states.last.history(6).copy(reading = DispatchReading(0, daySeven.spec.pump, daySeven.spec.bridge, 0, 0, 0))))
+    assertEquals(CityRules.stage(altered), CityStage.Evacuated)
+  }
+
+  test("wear lockout, repair cost and simultaneous fuel spending are enforced") {
+    import ConverterMode.*
+    val spec = DispatchSpec(7, 1, 0, 1, 3, 1, 1, Some(4))
+    assert(DispatchRules.evaluate(spec, DispatchPlan(3, 1, 0, false, Some(Overdrive))).isLeft)
+    assert(DispatchRules.evaluate(spec, DispatchPlan(3, 1, 0, true, Some(Service))).isLeft)
+    assertEquals(DispatchRules.evaluate(spec, DispatchPlan(3, 1, 0, false)).map(_.converted), Right(2))
+    val repaired = DispatchRules.evaluate(spec, DispatchPlan(3, 1, 0, false, Some(Service)))
+    assertEquals(repaired.map(reading => (reading.converted, reading.wear, reading.fuelSpent)), Right((3, Some(2), 1)))
+  }
+
   test("storing cold on day one can resolve a later shortage") {
     val day = CityRules.day(CityRules.initial).getOrElse(fail("missing first day"))
     val plan = DispatchPlan(3, 1, 2, false)

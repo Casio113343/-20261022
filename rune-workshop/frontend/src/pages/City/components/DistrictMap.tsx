@@ -26,7 +26,9 @@ export function DistrictMap({ city, zone, onZone }: Props) {
           <img src={`/art/${selected.art}.jpg`} alt="" className="size-10 rounded border border-[#324551] object-contain" />
           <div><h3 className="font-semibold text-[#eef5fa]">{selected.name}</h3><p className="text-sm text-[#a8c1d4]">{city.day ? `今日需要 ${city.day.spec[zone]} 点${selected.element}` : "战役已结算"}</p></div>
         </div>
-        <p className="text-sm leading-relaxed text-[#bfd1df]">{selected.role}</p>
+        <p className="text-sm leading-relaxed text-[#bfd1df]">{zone === "bridge" && city.state.wear != null
+          ? "第 2、4、6 天需保持桥梁通行，才能接收入库的煤晶。"
+          : selected.role}</p>
       </div>
     </section>
   );

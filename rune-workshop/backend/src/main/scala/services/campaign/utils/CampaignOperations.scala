@@ -16,8 +16,8 @@ final case class CampaignOperations(database: CityDatabase, workshop: LocalMessa
       case None => IO.pure(None)
       case Some(key) => database.connection.use(CityTable.load(_, key)).map(_.map(key -> _))
 
-  def create: IO[CityReply] = IO.delay(UUID.randomUUID()).flatMap { key =>
-    val initial = CityRules.initial
+  def create(pressure: Boolean): IO[CityReply] = IO.delay(UUID.randomUUID()).flatMap { key =>
+    val initial = if pressure then CityRules.pressureInitial else CityRules.initial
     database.connection.use(CityTable.insert(_, key, initial)).as(CityReply(Some(CityRules.view(key.toString, initial)), None))
   }
 

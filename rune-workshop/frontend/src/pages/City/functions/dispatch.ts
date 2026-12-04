@@ -9,17 +9,21 @@ export const districts = [
 export function budget(day: Day, plan: Plan) {
   const fire = day.spec.fire + (plan.useFuel ? 2 : 0);
   const toConvert = fire - plan.hospitalFire;
-  const converted = Math.max(0, toConvert - day.spec.loss);
+  const wearAtConversion = plan.converter === "service" ? Math.max(0, (day.spec.wear ?? 0) - 2) : day.spec.wear;
+  const loss = day.spec.loss + (wearAtConversion === 4 ? 1 : 0);
+  const converted = Math.max(0, toConvert - loss + (plan.converter === "overdrive" ? 2 : 0));
   const available = converted - plan.batteryChange;
-  return { fire, toConvert, converted, available, bridge: available - plan.pumpCold };
+  return { fire, toConvert, loss, converted, available, bridge: available - plan.pumpCold };
 }
 
 export function normalizePlan(day: Day, plan: Plan): Plan {
   const fire = day.spec.fire + (plan.useFuel ? 2 : 0);
-  const hospitalFire = Math.min(fire, Math.max(0, plan.hospitalFire));
-  const converted = Math.max(0, fire - hospitalFire - day.spec.loss);
+  const selected = plan.converter === "service" && day.spec.fuel <= Number(plan.useFuel) ? null : plan.converter;
+  const hospitalFire = Math.min(fire - (selected === "overdrive" ? 2 : 0), Math.max(0, plan.hospitalFire));
+  const setup = { ...plan, converter: selected, hospitalFire };
+  const { converted } = budget(day, setup);
   const batteryChange = Math.min(converted, 2 - day.spec.battery, Math.max(-day.spec.battery, plan.batteryChange));
-  return { ...plan, hospitalFire, batteryChange, pumpCold: Math.min(converted - batteryChange, Math.max(0, plan.pumpCold)) };
+  return { ...setup, batteryChange, pumpCold: Math.min(converted - batteryChange, Math.max(0, plan.pumpCold)) };
 }
 
 export function defaultPlan(day: Day): Plan {
