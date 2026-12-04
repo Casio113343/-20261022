@@ -26,9 +26,7 @@ export function normalizePlan(day: Day, plan: Plan): Plan {
   return { ...setup, batteryChange, pumpCold: Math.min(converted - batteryChange, Math.max(0, plan.pumpCold)) };
 }
 
-export function defaultPlan(day: Day): Plan {
-  return normalizePlan(day, { hospitalFire: day.spec.hospital, pumpCold: day.spec.pump, batteryChange: 0, useFuel: false });
-}
+export const initialPlan: Plan = { hospitalFire: 0, pumpCold: 0, batteryChange: 0, useFuel: false };
 
 export function reportLabel(reading: Reading, day: Day): string {
   const count = districts.filter((district) => reading[district.id] >= day.spec[district.id]).length;

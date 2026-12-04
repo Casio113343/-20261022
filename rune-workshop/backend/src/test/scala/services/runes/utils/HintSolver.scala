@@ -3,6 +3,7 @@ package services.runes.utils
 import services.runes.objects.*
 import services.runes.objects.Device.*
 
+// 仅用于验证关卡可解。
 private[runes] object HintSolver:
   private final case class Search(circuit: Circuit, available: Vector[(Port, Energy)], pending: Vector[Node])
 

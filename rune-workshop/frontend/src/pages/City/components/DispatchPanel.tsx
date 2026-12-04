@@ -1,19 +1,19 @@
 import { budget, districts, normalizePlan, reportLabel } from "../functions/dispatch";
-import type { Advice, ConverterMode, Day, Plan, TurnRecord } from "../objects/City";
+import type { Assessment, ConverterMode, Day, Plan, TurnRecord } from "../objects/City";
 
 type Props = Readonly<{
-  day: Day; plan: Plan; preview?: TurnRecord; advice: readonly Advice[];
+  day: Day; plan: Plan; preview?: TurnRecord; assessment?: Assessment;
   busy: boolean; onPlan: (plan: Plan) => void; onPreview: () => void; onDeploy: () => void; onAdvice: () => void;
 }>;
 
-export function DispatchPanel({ day, plan, preview, advice, busy, onPlan, onPreview, onDeploy, onAdvice }: Props) {
+export function DispatchPanel({ day, plan, preview, assessment, busy, onPlan, onPreview, onDeploy, onAdvice }: Props) {
   const totals = budget(day, plan);
   const patch = (update: Partial<Plan>) => onPlan(normalizePlan(day, { ...plan, ...update }));
   return (
     <section className="rounded-2xl border border-[#324551] bg-[#15212b] p-4 sm:p-5" aria-label="符文调度">
       <header className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-xl font-bold text-[#f1f6fb]">符文调度</h2>
-        <button type="button" disabled={busy} onClick={onAdvice} className="rounded-md border border-[#4a677a] px-3 py-1.5 text-sm text-cyan-100 hover:bg-white/10">求解建议</button>
+        <button type="button" disabled={busy} onClick={onAdvice} className="rounded-md border border-[#4a677a] px-3 py-1.5 text-sm text-cyan-100 hover:bg-white/10">评估供能上限</button>
       </header>
       <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#3b4d57] bg-[#101a23] px-2 py-2 text-sm">
         <img src="/art/source.jpg" alt="" className="size-10 rounded object-contain" />
@@ -57,14 +57,9 @@ export function DispatchPanel({ day, plan, preview, advice, busy, onPlan, onPrev
         </label>
         <p className="flex justify-between text-sm text-[#bfd1df]"><span>货运桥 · 剩余寒能</span><strong className="text-[#83ddea]">{totals.bridge} / {day.spec.bridge}</strong></p>
       </fieldset>
-      {advice.length > 0 && <ul className="mt-4 grid gap-2 border-t border-[#324551] pt-3" aria-label="调度备选方案">
-        {day.spec.wear != null && <li className="text-xs text-[#a9bfd2]">建议只比较今天的供能与库存。保留煤晶和检修时机由你决定。</li>}
-        {advice.map((option) => <li key={option.label}>
-          <button type="button" disabled={busy} onClick={() => onPlan(option.plan)} className="flex w-full justify-between gap-2 rounded-md border border-[#3b4d57] px-2 py-2 text-left text-sm hover:bg-white/10">
-            <span className="text-cyan-100">{option.label}</span><span className="text-[#a9bfd2]">{reportLabel(option.reading, day)}</span>
-          </button>
-        </li>)}
-      </ul>}
+      {assessment && <p role="status" className="mt-4 border-t border-[#324551] pt-3 text-sm text-[#a9bfd2]">
+        按今天可动用的库存和设备，最多有 {assessment.maximumMet} / 3 座设施能同时达标。
+      </p>}
       {preview && <div className="mt-4 rounded-lg border border-cyan-300/35 bg-cyan-300/5 p-3" role="status">
         <p className="mb-1 text-sm font-semibold text-cyan-100">试运行 · {reportLabel(preview.reading, day)}</p>
         <ul className="space-y-1 text-sm text-[#bdd3e5]">

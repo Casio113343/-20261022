@@ -11,7 +11,6 @@ export function LevelPlay({ level, onClear, next, onBusy }: Props) {
   const { work, busy, result, playbackDone, selected } = game;
   const cleared = playbackDone && result?.status === "cleared";
   const failed = work.kind === "error" || (playbackDone && result?.status !== "cleared");
-  const hint = work.kind === "hint" ? work.hint : undefined;
   const message = work.kind === "running" ? "正在验证并运行线路…"
     : work.kind === "hinting" ? "正在寻找提示…"
     : work.kind === "hint" ? work.hint.message
@@ -44,9 +43,8 @@ export function LevelPlay({ level, onClear, next, onBusy }: Props) {
           {cleared && <span aria-hidden="true">✓ </span>}{message}
         </p>
         <div className="flex flex-wrap gap-2">
-          {hint?.solution && <button type="button" onClick={() => hint.solution && game.apply(hint.solution)} className="rounded-lg border border-brass/50 px-3 py-2 text-sm text-brass hover:bg-brass/10">载入方案</button>}
-          <button type="button" disabled={busy} onClick={() => void perform(() => game.hint(work.kind === "hint"))} className="rounded-lg border border-line px-3 py-2 text-sm hover:border-brass">
-            {work.kind === "hint" && !work.detailed ? "求解方案" : "提示"}
+          <button type="button" disabled={busy} onClick={() => void perform(game.hint)} className="rounded-lg border border-line px-3 py-2 text-sm hover:border-brass">
+            查看规则提示
           </button>
           <button type="button" disabled={busy} onClick={game.reset} className="rounded-lg border border-line px-3 py-2 text-sm hover:border-brass">重置</button>
           <button type="button" disabled={busy} onClick={cleared && next ? next : () => void perform(game.run)}

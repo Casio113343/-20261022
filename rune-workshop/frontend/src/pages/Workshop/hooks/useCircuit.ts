@@ -8,7 +8,7 @@ type Work =
   | { kind: "idle"; message?: string }
   | { kind: "running" }
   | { kind: "hinting" }
-  | { kind: "hint"; hint: Hint; detailed: boolean }
+  | { kind: "hint"; hint: Hint }
   | { kind: "result"; result: PlayResult; visible: number }
   | { kind: "error"; message: string };
 
@@ -93,22 +93,14 @@ export function useCircuit(level: Level, onClear: () => void) {
     }
   }
 
-  async function hint(detailed: boolean) {
+  async function hint() {
     setWork({ kind: "hinting" });
     try {
-      setWork({ kind: "hint", hint: await getHint(level.id, circuit, detailed), detailed });
+      setWork({ kind: "hint", hint: await getHint(level.id) });
     } catch (error) {
       setWork({ kind: "error", message: error instanceof Error ? error.message : "提示暂不可用。" });
     }
   }
 
-  function apply(solution: Circuit) {
-    const used = solution.wires.flatMap((wire) => [wire.from.node, wire.to.node]);
-    setPlaced(level.nodes.filter((node) => !node.fixed && used.includes(node.id)).map((node) => node.id));
-    setCircuit(solution);
-    setSelected(undefined);
-    setWork({ kind: "idle", message: "方案已载入。运行线路查看结果。" });
-  }
-
-  return { placed, circuit, selected, setSelected, work, busy, result, playbackDone, flows, toggle, connect, remove, adjust, reset, run, hint, apply };
+  return { placed, circuit, selected, setSelected, work, busy, result, playbackDone, flows, toggle, connect, remove, adjust, reset, run, hint };
 }

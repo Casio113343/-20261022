@@ -3,16 +3,16 @@ import { Workshop } from "../Workshop";
 import { DispatchPanel } from "./components/DispatchPanel";
 import { DistrictMap } from "./components/DistrictMap";
 import { TurnLog } from "./components/TurnLog";
-import { defaultPlan } from "./functions/dispatch";
+import { initialPlan } from "./functions/dispatch";
 import { useCampaign } from "./hooks/useCampaign";
 import type { City, Day, Plan, Zone } from "./objects/City";
 
 type Game = ReturnType<typeof useCampaign>;
 
 function TurnControls({ city, day, game }: Readonly<{ city: City; day: Day; game: Game }>) {
-  const [plan, setPlan] = useState(() => defaultPlan(day));
+  const [plan, setPlan] = useState(initialPlan);
   return <DispatchPanel day={day} plan={plan} preview={game.preview?.day.number === day.number ? game.preview : undefined}
-    advice={game.advice} busy={game.busy !== null}
+    assessment={game.assessment} busy={game.busy !== null}
     onPlan={(next: Plan) => { setPlan(next); game.clearPreview(); }}
     onPreview={() => void game.turn(city, plan, false)}
     onDeploy={() => void game.turn(city, plan, true)}
@@ -56,7 +56,7 @@ function CampaignBoard({ city, game }: Readonly<{ city: City; game: Game }>) {
       胜利条件：第 7、8 天连续三座设施达标。货运补给窗口：第 2、4、6 天。
     </p>}
     {game.error && <p role="alert" className="mb-3 rounded-lg border border-orange-300/40 bg-orange-300/10 p-3 text-sm text-orange-100">{game.error}</p>}
-    {game.busy && <p role="status" className="mb-2 text-sm text-cyan-100">正在{({ start: "开启战役", preview: "试运行", deploy: "结算回合", advice: "搜索方案" })[game.busy]}…</p>}
+    {game.busy && <p role="status" className="mb-2 text-sm text-cyan-100">正在{({ start: "开启战役", preview: "试运行", deploy: "结算回合", advice: "分析供能" })[game.busy]}…</p>}
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(320px,1fr)]">
       <div className="min-w-0 space-y-4">
         <DistrictMap city={city} zone={zone} onZone={setZone} />

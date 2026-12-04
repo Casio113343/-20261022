@@ -26,5 +26,5 @@ export type City = Readonly<{
     history: readonly TurnRecord[];
   }>;
 }>;
-export type Advice = Readonly<{ label: string; plan: Plan; reading: Reading }>;
+export type Assessment = Readonly<{ maximumMet: number }>;
 export type Zone = "hospital" | "pump" | "bridge";

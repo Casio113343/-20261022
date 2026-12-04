@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { adviseCity, deployTurn, openCity, previewTurn, startCity } from "../../../apis/campaign/cityMessages";
-import type { Advice, City, Plan, TurnRecord } from "../objects/City";
+import type { Assessment, City, Plan, TurnRecord } from "../objects/City";
 
 const saveKey = "rune-city:active";
 type Screen =
@@ -22,7 +22,7 @@ export function useCampaign() {
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string>();
   const [preview, setPreview] = useState<TurnRecord>();
-  const [advice, setAdvice] = useState<readonly Advice[]>([]);
+  const [assessment, setAssessment] = useState<Assessment>();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function useCampaign() {
       if (!reply.city) throw new Error(reply.error ?? "无法开启战役。");
       remember(reply.city.id);
       setPreview(undefined);
-      setAdvice([]);
+      setAssessment(undefined);
       setScreen({ kind: "ready", city: reply.city });
     });
   }
@@ -71,7 +71,7 @@ export function useCampaign() {
       const reply = await (deploy ? deployTurn(city, plan) : previewTurn(city, plan));
       if (reply.city) setScreen({ kind: "ready", city: reply.city });
       setPreview(reply.record && !deploy ? reply.record : undefined);
-      if (reply.city && reply.city.state.version !== city.state.version) setAdvice([]);
+      if (reply.city && reply.city.state.version !== city.state.version) setAssessment(undefined);
       if (reply.error) setError(reply.error);
     });
   }
@@ -80,7 +80,7 @@ export function useCampaign() {
     return perform("advice", async () => {
       const reply = await adviseCity(city.id);
       if (reply.error) throw new Error(reply.error);
-      setAdvice(reply.options);
+      setAssessment(reply.assessment ?? undefined);
     });
   }
 
@@ -90,5 +90,5 @@ export function useCampaign() {
     setAttempt((value) => value + 1);
   }
 
-  return { screen, busy, error, preview, advice, clearPreview, start, turn, suggest, retry };
+  return { screen, busy, error, preview, assessment, clearPreview, start, turn, suggest, retry };
 }

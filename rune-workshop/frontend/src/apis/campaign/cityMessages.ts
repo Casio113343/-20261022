@@ -1,8 +1,8 @@
-import type { Advice, City, Plan, TurnRecord } from "../../pages/City/objects/City";
+import type { Assessment, City, Plan, TurnRecord } from "../../pages/City/objects/City";
 
 type CityReply = Readonly<{ city: City | null; error: string | null }>;
 export type TurnReply = CityReply & Readonly<{ record: TurnRecord | null }>;
-type AdviceReply = Readonly<{ options: readonly Advice[]; error: string | null }>;
+type AdviceReply = Readonly<{ assessment: Assessment | null; error: string | null }>;
 type Message = "StartCityMessage" | "StartPressureCityMessage" | "OpenCityMessage" | "PreviewTurnMessage" | "DeployTurnMessage" | "AdviseCityMessage";
 
 async function send<T>(message: Message, data: unknown, signal?: AbortSignal): Promise<T> {

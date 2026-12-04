@@ -28,4 +28,4 @@ export type PlayResult = Readonly<{
   flows: readonly Flow[];
   goals: readonly Goal[];
 }>;
-export type Hint = Readonly<{ message: string; solution: Circuit | null }>;
+export type Hint = Readonly<{ message: string }>;

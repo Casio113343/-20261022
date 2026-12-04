@@ -5,7 +5,7 @@ import java.util.UUID
 import services.campaign.objects.*
 import services.campaign.tables.CityTable
 import services.runes.objects.{DispatchRequest, DispatchResult, DispatchSpec}
-import services.solver.objects.DispatchOption
+import services.solver.objects.DispatchAssessment
 import services.system.api.LocalMessageClient
 import services.system.database.CityDatabase
 import scala.util.Try
@@ -28,11 +28,11 @@ final case class CampaignOperations(database: CityDatabase, workshop: LocalMessa
 
   def advice(id: String): IO[AdviceReply] = load(id).flatMap { saved =>
     saved.flatMap(entry => CityRules.day(entry._2)) match
-      case None => IO.pure(AdviceReply(Vector.empty, Some("当前没有待部署的回合。")))
+      case None => IO.pure(AdviceReply(None, Some("当前没有待部署的回合。")))
       case Some(day) =>
-        solver.post[DispatchSpec, Vector[DispatchOption]]("suggestdispatch", day.spec).attempt.map {
-          case Right(options) => AdviceReply(options, None)
-          case Left(_) => AdviceReply(Vector.empty, Some("求解服务暂不可用，请稍后再试。"))
+        solver.post[DispatchSpec, DispatchAssessment]("suggestdispatch", day.spec).attempt.map {
+          case Right(assessment) => AdviceReply(Some(assessment), None)
+          case Left(_) => AdviceReply(None, Some("供能分析暂不可用，请稍后再试。"))
         }
   }
 
