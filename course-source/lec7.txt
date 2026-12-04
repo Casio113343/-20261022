@@ -1,0 +1,347 @@
+## ppt/slides/slide1.xml
+无代码零基础软件制作
+袁洋
+
+## ppt/slides/slide2.xml
+并发控制
+Cats effect
+对并发控制有很好的支持
+最简单的
+:
+parTraverse
+Tasks.parTraverse
+使用场景
+任务是独立的
+调用方需要等待所有任务都完成才能继续
+
+## ppt/slides/slide3.xml
+Semaphore
+和
+Mutex
+：控制谁能进来
+Semaphore(n)
+最多有
+n
+个
+fiber
+可以进来
+保护一些稀缺的资源（例如
+GPU
+）
+Mutex
+：
+Semaphore(1)
+同时只有
+1
+个
+fiber
+可以进来
+sem.permit.use {
+   _ =>  callExternalApi(req)
+}
+mutex.lock.surround {
+  modifySharedState
+}
+
+## ppt/slides/slide4.xml
+Ref
+和
+
+deferred
+Ref:
+并发安全的共享状态：操作是原子的
+Deferred
+：等一个之后能够算好的结果
+Risky pattern
+for {
+  old <- ref.get
+  next = update(old)
+  _ <- ref.set(next)
+} yield ()
+Preferred pattern
+ref.modify { old =>
+  val next = update(old)
+  (next, result)
+}
+case class Task(
+  input: Json,
+  replyTo: Deferred[IO, Json]
+)
+// HTTP handler waits
+replyTo.get.timeout(30.seconds)
+// background worker completes
+replyTo.complete(result)
+
+## ppt/slides/slide5.xml
+Queue
+和
+ resource
+Queue
+是队列，有大小，可以插入（
+offer
+）和移除（
+remove
+）
+Resource
+：针对一些资源性的东西，用完之后需要释放的，例如客户端、服务器、连接、锁等等
+
+for {
+  q <- Queue.bounded[IO, Task](1000)
+  _ <- q.offer(task)
+  task <- q.take
+} yield task
+Resource.make(acquire)(release).use {
+  resource => use(resource)
+}
+
+## ppt/slides/slide6.xml
+流式编程简介
+流式编程是函数式编程的自然延伸
+如果一个任务需要拆分成很多步骤，我们应该怎么做？
+Step1(); Step2(); Step3(); ....
+IO monad
+可以把它们连起来
+但是如果我们想要并发，而且有一些步骤特别慢怎么办？
+例如，
+Step3
+是调用大模型，需要好几分钟
+我们可能需要等很长时间
+有些步骤可能又很快
+
+## ppt/slides/slide7.xml
+一个例子
+Frontend
+React UI
+
+POST /inference
+Scala HTTP layer
+parse JSON
+Task(input, replyTo)
+taskQueue
+Scala scheduler
+collectBatch
+pickWorker
+sendTasks
+Python worker
+POST /job
+model inference
+List[Json]
+Back to client
+replyTo
+complete
+HTTP 200
+Zustand state
+
+
+
+
+
+
+
+
+
+## ppt/slides/slide8.xml
+任务，队列和调度
+case class Task(
+  input: Json,
+  replyTo: Deferred[IO, Json]
+)
+replyTo <- Deferred[IO, Json]
+_ <- taskQueue.offer(Task(requestData, replyTo))
+resp <- replyTo.get
+  .timeout(config.maximumProcessTime.seconds)
+Stream.repeatEval(taskQueue.take)
+  .interruptAfter(
+    config.maximumBatchWaitTime.milliseconds
+  )
+  .take(config.batchSize)
+  .compile
+  .toList
+case Some(worker)
+  if worker.errorCount <= threshold =>
+    workerRef.update(
+      _.updated(workerIp,
+        worker.copy(available = false)
+      )
+    )
+case Some(worker) =>
+  report_error(...)
+  tryPickWorker
+
+## ppt/slides/slide9.xml
+Redis (REmote DIctionary Server)
+Redis
+把很多数据放到内存里（很快！）
+数据库是把数据放到硬盘里（慢，但是不会丢）
+Redis
+本质是存（键
+-
+值对）
+每个数据都有一个唯一的键
+
+（例如
+“user:1001:name”
+）
+我们不写数据库命令，只问
+Redis
+要这个键对应的值
+值可以各种各样、很复杂
+字符串：
+ "
+greeting”
+
+"Hello
+ World”
+集合：
+"
+online_users
+”
+
+{User1, User2, User3}
+信息表：
+"student:99”
+
+{name: "Alice", major: "CS"}
+
+## ppt/slides/slide10.xml
+Redis4cats
+例子
+
+## ppt/slides/slide11.xml
+Kafka
+消息队列：分布式收发事件消息的平台
+事件：系统中发生的所有事都可以是事件
+用户点击了按钮
+传感器更新了数值
+一笔交易发起了
+类似一个高性能的邮局
+它不处理事件
+只是收事件、存放事件、发给需要的人
+可以每秒处理百万个事件
+
+## ppt/slides/slide12.xml
+Kafka
+生产者：产生新的事件，发给
+kafka
+消费者：从
+kafka
+中阅读新事件
+话题：不同类型的话题，存放不同类型的事件
+生成者和消费者是解耦的，不直接发送给消费者
+它发送给某个或者某几个话题
+消费者订阅话题，获得事件
+
+## ppt/slides/slide13.xml
+这有什么用？
+如果“订单”微服务想要和“库存”、“快递”、“付款”微服务发消息
+可以直接通过网络发送
+如果“付款”微服务死了，“订单”微服务也会出问题
+Kafka
+把这个过程解耦
+微服务彼此之间不需要相互交流
+“订单”微服务只需要跟
+kafka
+发个消息，说
+“
+用户下了
+#123
+订单
+”
+，剩下的事情不用管了
+其他微服务只需要去
+kafka
+阅读事件就可以
+如果“付款”微服务死了，
+kafka
+会等它重启之后再把消息发过去，消息不会丢！
+
+## ppt/slides/slide14.xml
+例子：淘宝的“购买”按钮
+用户按了“购买”按钮，前端收到消息，然后就给
+kafka
+对应的话题发送事件
+消费者微服务们就同时干活：
+“库存”微服务阅读事件，更新库存，
+-1
+“支付”微服务阅读事件，信用卡扣款
+“快递”微服务阅读事件，打印出快递单据
+“通知”微服务阅读事件，给顾客发送一个确认短信
+好处
+前端不需要知道任何一个消费者的存在
+它只需要做自己的事情，然后让
+kafka
+处理后续的事情即可
+事件解耦
+
+## ppt/slides/slide15.xml
+fs2-kafka
+例子
+
+## ppt/slides/slide16.xml
+MinIO
+：高性能云盘
+定位
+数据库存一些小东西很方便，比如文字、数字等
+大文件不应该存数据库，例如照片、视频、音频、
+pdf
+、训练数据集等
+MinIO
+是一个高性能云盘
+专门存储和发布大文件
+存储的每个对象都有
+3
+个属性
+Key:
+对象名称
+ (
+例如
+ 2026/02/scan_data.mp4)
+Data:
+对象内容
+ (
+例如一个
+2GB
+大小的视频
+)
+Metadata:
+一些关于数据的标签描述。
+
+例如
+ {"
+ContentType
+": "video/mp4", "Author": "Alice"}
+
+## ppt/slides/slide17.xml
+Mini
+o
+例子
+
+## ppt/slides/slide18.xml
+签到：黑板上写的是什么？
+A
+B
+A
+B
+提交
+C
+C
+D
+D
+单选题
+1
+分
+
+## ppt/slides/slide19.xml
+签到：黑板上写的是什么？
+A
+B
+A
+B
+提交
+C
+C
+D
+D
+单选题
+1
+分

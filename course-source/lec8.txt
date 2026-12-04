@@ -1,0 +1,205 @@
+## ppt/slides/slide1.xml
+无代码零基础软件制作
+袁洋
+
+## ppt/slides/slide2.xml
+Websocket
+
+和
+ SSE
+从轮询开始讲
+简单，但是很浪费
+SSE
+：是一个长期开着的连接
+服务器会不断向前端发送消息（单向）
+Websocket
+：是一个长期开着的连接，但是是双向的
+Frontend -> Backend: job status?
+Backend  -> Frontend: running
+Frontend -> Backend: job status?
+Backend  -> Frontend: running
+Frontend -> Backend: job status?
+Backend  -> Frontend: done
+const source = new EventSource("/api/jobs/job-123/events")
+source.onmessage = event => console.log(event.data)
+event: progress
+data: {"percent": 30}
+event: done
+data: {"resultUrl": "..."}
+const socket = new WebSocket("ws://localhost:8080/ws")
+socket.onmessage = e => console.log(e.data)
+socket.send(JSON.stringify({ type: "chat", text: "hello" }))
+
+## ppt/slides/slide3.xml
+Websocket
+和
+SSE
+不能够替代
+API
+API
+很高效、便宜，用于日常的命令和请求
+创建一个任务
+提交一个表单
+查找历史
+更新配置等
+SSE/WebSocket
+是用于实时更新的
+进度更新
+流式信息传输（例如大模型的回答）
+通知
+实时消息
+
+## ppt/slides/slide4.xml
+事件溯源
+传统数据库只存对象的当前状态
+如果数据被用户改了，比如用户改了地址，那么地址这个信息就被替换了
+老地址就没有了
+事件溯源
+我们从不改数据，我们只把事件一个一个记录下来
+我们从不是删数据，只是不断续写
+以微信钱包为例：传统数据库只记录你的钱包还剩
+100
+元
+事件溯源会记录：
+“
+开设账户
+ (0
+元
+)
+
+
+存入现金
+50
+元
+ (50
+元
+)
+
+
+存入现金
+20
+元
+ (70
+元
+)
+
+
+消费
+50
+元
+ (20
+元
+)"
+为了算出当前钱包有多少钱，只需要把历史播放一遍即可
+
+## ppt/slides/slide5.xml
+事件溯源
+不可变
+一个事件代表在过去发生的一些事情
+你不能够改变历史
+如果系统中出现了问题，你不能删改之前的事件；你可以补一个“删改事件”
+取名要用过去时态
+事件的名称看起来是已经发生了的
+例如：
+UserRegistered
+,
+ItemAddedToCart
+,
+OrderShipped
+,
+PaymentDeclined
+事件是按照时间排序的
+特殊处理后，写入数据库会非常快，因为只有一个顺序
+
+## ppt/slides/slide6.xml
+为什么要用事件溯源
+100%
+完整历史
+我们知道当前系统是如何演变成这样的
+时间旅行
+我们可以回到过去任何时刻，知道那个时候的系统长什么样
+调试没有后顾之忧
+如果你不小心做了什么事情，修改了状态，只要事件没有删掉，你还可以重来
+但是：
+事件溯源只有当历史非常重要的时候才有价值，很多日常应用就没有必要，徒增系统复杂度
+
+## ppt/slides/slide7.xml
+单元测试、
+API
+测试
+单元测试：测试一小段代码
+一个小函数
+可以被隔离开单独测试
+AI
+最喜欢
+API
+测试：测试
+API
+是否正常运行
+路径、方法是否正确
+返回的状态、结果是否正确
+鉴权方面是否有问题
+各种错误码核对
+
+## ppt/slides/slide8.xml
+组件测试和功能测试
+组件测试：某个组件是否工作正常
+渲染是否正确
+用户交互是否正确
+不需要和后端连起来
+功能测试：系统的某个功能是否正确
+用户可以正常登录
+用户可以上传一个文件
+用户可以提交一个
+AI
+任务
+用户可以下载结果
+上述整个流程是一个大的功能模块
+
+## ppt/slides/slide9.xml
+端到端测试和性能测试
+端到端测试
+打开某个浏览器
+点击按钮
+填写表格
+提交请求
+检查页面变化
+AI
+自动化工具：
+Playwright
+性能测试：测试大量并发效果
+一秒发送
+100
+个请求，看看系统反应如何
+观察平均延迟、
+CPU
+使用率等
+
+## ppt/slides/slide10.xml
+Codex
+服务器
+你可以把
+codex
+的能力嵌入到自己的系统
+在后端运行一个
+Codex
+服务器
+维护多个聊天对话（每个都是一个单独的
+codex
+智能体）
+它们可以在你的系统，为你的客户提供帮助
+React
+frontend
+Scala
+backend API
+Codex Server
+agent backend
+An agent thread
+message 1
+message 2
+tool result
+assistant reply
+user follow-up
+
+## ppt/slides/slide11.xml
+A demo of agent history
