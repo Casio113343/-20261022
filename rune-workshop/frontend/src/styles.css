@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  --font-display: "Songti SC", "SimSun", Georgia, serif;
+  --color-ink: #101213;
+  --color-panel: #191c1e;
+  --color-line: #353331;
+  --color-muted: #a6a09a;
+  --color-brass: #eab67d;
+  --color-fire: #f2a75b;
+  --color-cold: #68d8e3;
+}
+
+@layer base {
+  body { @apply m-0 bg-ink text-stone-100 antialiased; }
+  button { @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass; }
+}
+
+.workbench {
+  background: #141619 url("/art/workbench.jpg") center / 100% 100% no-repeat;
+}
+
+@keyframes energize {
+  from { stroke-dashoffset: 28; opacity: .35; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.energized {
+  animation: energize 500ms ease-out both;
+  stroke-dasharray: 9 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energized { animation: none; }
+}

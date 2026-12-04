@@ -1,0 +1,4 @@
+.tools/
+.bsp/
+.metals/
+*.tsbuildinfo
