@@ -1,0 +1,166 @@
+## ppt/slides/slide1.xml
+无代码零基础软件制作
+袁洋
+
+## ppt/slides/slide2.xml
+下载
+Blender
+并安装
+https://www.blender.org/download/
+
+## ppt/slides/slide3.xml
+使用
+MCP
+连接
+Blender
+GPT-6.2-sol high
+请你帮我使用
+mcp
+连接到我在
+windows
+安装的
+blender
+，然后画一个游戏小镇
+你也可以使用
+Windows
+版本的
+ChatGPT
+
+## ppt/slides/slide4.xml
+下载
+Godot
+并双击运行
+除了
+Godot
+，还有
+Unity
+，
+Unreal Engine
+https://godotengine.org/download/windows/
+
+## ppt/slides/slide5.xml
+使用
+MCP
+连接
+Godot
+GPT-6.2-sol high
+非常好，我安装了
+godot
+，在
+C:\Users\callo\Downloads\Godot_v4.7.2-stable_win64.exe
+里面，请你使用
+MCP
+连接，然后制作一个小游戏，在这个小镇里可以走来走去
+
+## ppt/slides/slide6.xml
+调用
+hy-3d-3.1
+非常好。下面，我打算使用
+hy-3d-3.1
+生成一个更漂亮的
+3D
+模型小人。请你学习一下老师给的说明文件：
+C:\Users\callo\Downloads\tokenhub_student_quickstart.txt
+，然后使用我的
+api
+ key
+：
+C:\Users\callo\Downloads\student-114.json
+，调用
+hy-3d-3.1
+生成。请你注意，老师说，我们整个课程每个人只能生成
+30
+个
+hy-3d-3.1
+，并且他那边有详细的调用记录（精确到每个人），所以你不要浪费次数，省着用。我让你生成，你就生成，我让你生成
+1
+个，你不要生成
+2
+个，浪费我的额度。
+我想要用
+blender
+打开看看
+
+## ppt/slides/slide7.xml
+Blender
+效果
+
+## ppt/slides/slide8.xml
+加上动画效果
+好的，下面请你帮我在
+blender
+里面绑骨、走路、然后做动画
+
+## ppt/slides/slide9.xml
+
+## ppt/slides/slide10.xml
+和后端系统连起来
+非常好。下面，我希望是能够构建一个
+scala 3+cats
+effect+postgresql
+的后端系统，他能够记录一些基本的内容。比如我想要在
+godot
+里面做一个简单的登录系统，输入用户名密码可以登录，这个我想要后端来处理，就是给后端发送一个请求，获取
+token
+。 另外，我希望能够在数据库中记录一些信息，比如收了多少信，比如当前用户玩了多长时间
+
+## ppt/slides/slide11.xml
+做一个对战小游戏
+下面我想要生成一个
+3D
+的对打游戏，就是有一个平面的游戏训练场，里面有出生点，然后红蓝双方各有
+2
+个人，我操纵其中
+1
+个，剩下的都是
+AI
+，然后双方对打，可以发射子弹，打中了会耗血。 还有魔法，用户可以释放保护罩保护自己
+5
+秒，也可以放一个大招，这个大招有一些好的效果。请你帮我设计设计，做一个独立的这样的游戏出来
+非常好。我想要更加流畅的人物操纵，然后大招想要更加绚丽，伤害要更大，冷却时间更短，地图更大
+
+## ppt/slides/slide12.xml
+
+## ppt/slides/slide13.xml
+做一个格斗小游戏
+这个游戏是对战格斗类游戏，类似拳皇，但是我想要用美少女来表达，你可以加上一个选人的关卡，然后选
+1
+个二次元美少女，你做
+10
+个这样的美少女吧，我们做成
+1v1
+对打，然后有一些大招小招，我希望能够做的流畅，所以出招要多样， 要有连招，要有特效
+在
+C:\Users\callo\Downloads\
+里有一个我的录像，叫做
+record.mp4
+，请你把它的台词提取出来看看，就是视频里面的字幕。我没有录音录上，但是字幕都在
+这是制作格斗游戏的很好的技巧。请你注意，你是可以使用我的腾讯云生成一些视频的（但是请注意额度，使用最低的标准生成就好了，这样便宜一点，不要用太贵的，不要超过使用
+20
+元），然后来美化你刚刚做的格斗游戏。请你制定一下计划，给我看看
+好的，那你开始推进这个吧
+我想要大招更加绚丽，有冲击波，有更大的效果
+
+## ppt/slides/slide14.xml
+
+## ppt/slides/slide15.xml
+相关视频
+https://www.bilibili.com/video/BV1wRxJ6tEPu/?spm_id_from=333.337.search-card.all.click&vd_source=3cdf187ab0322c1bd970b0f30bc8c3ff
+https://www.bilibili.com/video/BV15ung6zEyf/?spm_id_from=333.337.search-card.all.click&vd_source=3cdf187ab0322c1bd970b0f30bc8c3ff
+https://www.bilibili.com/video/BV1q6J163EbB/?spm_id_from=333.337.search-card.all.click&vd_source=3cdf187ab0322c1bd970b0f30bc8c3ff
+https://www.bilibili.com/video/BV1czHD6NEWz/?spm_id_from=333.337.search-card.all.click&vd_source=3cdf187ab0322c1bd970b0f30bc8c3ff
+
+## ppt/slides/slide16.xml
+签到：黑板上写的是什么？
+A
+B
+A
+B
+提交
+C
+C
+D
+D
+单选题
+1
+分
