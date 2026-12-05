@@ -2,24 +2,35 @@ package services.campaign.utils
 
 import cats.effect.IO
 import java.util.UUID
+import java.util.concurrent.ThreadLocalRandom
 import services.campaign.objects.*
 import services.campaign.tables.CityTable
 import services.runes.objects.{DispatchRequest, DispatchResult, DispatchSpec}
 import services.solver.objects.DispatchAssessment
-import services.system.api.LocalMessageClient
+import services.system.api.{DepartureSelection, LocalMessageClient}
 import services.system.database.CityDatabase
 import scala.util.Try
 
-final case class CampaignOperations(database: CityDatabase, workshop: LocalMessageClient, solver: LocalMessageClient):
+final case class CampaignOperations(database: CityDatabase, workshop: LocalMessageClient, solver: LocalMessageClient, career: LocalMessageClient):
   private def load(id: String): IO[Option[(UUID, CityState)]] =
     Try(UUID.fromString(id)).toOption.filter(_.toString == id) match
       case None => IO.pure(None)
       case Some(key) => database.connection.use(CityTable.load(_, key)).map(_.map(key -> _))
 
-  def create(pressure: Boolean): IO[CityReply] = IO.delay(UUID.randomUUID()).flatMap { key =>
-    val initial = if pressure then CityRules.pressureInitial else CityRules.initial
-    database.connection.use(CityTable.insert(_, key, initial)).as(CityReply(Some(CityRules.view(key.toString, initial)), None))
-  }
+  def create(pressure: Boolean, selection: DepartureSelection): IO[CityReply] =
+    DepartureSelection.authorize(selection, "city", career).flatMap {
+      case Left(error) => IO.pure(CityReply(None, Some(error)))
+      case Right(perk) =>
+        IO.delay((UUID.randomUUID(), ThreadLocalRandom.current().nextLong())).flatMap { case (key, entropy) =>
+          val generated = CityRules.generate(pressure, entropy)
+          val initial = perk match
+            case Some("coal") => generated.copy(fuel = generated.fuel + 1)
+            case Some("ward") => generated.copy(wardReserve = generated.wardReserve + 1)
+            case _ => generated
+          database.connection.use(CityTable.insert(_, key, initial))
+            .as(CityReply(Some(CityRules.view(key.toString, initial)), None))
+        }
+    }
 
   def open(id: String): IO[CityReply] = load(id).map {
     case Some((key, state)) => CityReply(Some(CityRules.view(key.toString, state)), None)

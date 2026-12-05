@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { DeparturePicker, useDeparture } from "../../features/career/components/DeparturePicker";
+import { RegisterVictory } from "../../features/career/components/RegisterVictory";
 import { Workshop } from "../Workshop";
 import { DispatchPanel } from "./components/DispatchPanel";
 import { DistrictMap } from "./components/DistrictMap";
@@ -22,6 +24,7 @@ function TurnControls({ city, day, game }: Readonly<{ city: City; day: Day; game
 function CampaignBoard({ city, game }: Readonly<{ city: City; game: Game }>) {
   const [zone, setZone] = useState<Zone>("hospital");
   const [showRestart, setShowRestart] = useState(false);
+  const departure = useDeparture("city");
   const last = city.state.history.at(-1);
   const pressure = city.state.wear != null;
   const title = city.stage === "saved" ? "城市撑过了最后一夜" : city.stage === "lost" ? "寒潮压垮了城市" : "部分城区被迫撤离";
@@ -35,12 +38,13 @@ function CampaignBoard({ city, game }: Readonly<{ city: City; game: Game }>) {
       <button type="button" disabled={game.busy !== null} onClick={() => setShowRestart((show) => !show)}
         className="rounded-md border border-[#4a677a] px-3 py-1.5 text-sm text-[#c2d6e6] hover:bg-white/10">{pressure ? "新战役" : "新战役 / 高压挑战"}</button>
     </div>
-    {showRestart && <p className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#4a677a] p-3 text-sm text-[#d6e7f0]">
-      开始新的战役，并切换当前浏览器的继续入口。
-      <button type="button" disabled={game.busy !== null} onClick={() => { setShowRestart(false); void game.start(); }} className="rounded border border-[#4a677a] px-3 py-1">普通战役</button>
-      <button type="button" disabled={game.busy !== null} onClick={() => { setShowRestart(false); void game.start(true); }} className="rounded bg-[#efc38c] px-3 py-1 text-[#251a12]">高压挑战</button>
+    {showRestart && <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#4a677a] p-3 text-sm text-[#d6e7f0]">
+      <p>新战役会生成新的天气和供能需求。</p>
+      <DeparturePicker departure={departure} disabled={game.busy !== null} />
+      <button type="button" disabled={game.busy !== null} onClick={() => { setShowRestart(false); void game.start(false, departure.selection); }} className="rounded border border-[#4a677a] px-3 py-1">普通战役</button>
+      <button type="button" disabled={game.busy !== null} onClick={() => { setShowRestart(false); void game.start(true, departure.selection); }} className="rounded bg-[#efc38c] px-3 py-1 text-[#251a12]">高压挑战</button>
       <button type="button" onClick={() => setShowRestart(false)} className="rounded border border-[#4a677a] px-3 py-1">取消</button>
-    </p>}
+    </div>}
     <dl className={`mb-4 grid grid-cols-2 gap-2 ${pressure ? "sm:grid-cols-5" : "sm:grid-cols-4"}`} aria-label="战役库存">
       {[
         ["城市韧性", `${city.state.integrity} / 3`],
@@ -67,6 +71,7 @@ function CampaignBoard({ city, game }: Readonly<{ city: City; game: Game }>) {
         : <section className="rounded-2xl border border-[#324551] bg-[#14202a] p-5">
           <h3 className="mb-2 font-display text-xl font-bold">{title}</h3>
           <p className="text-sm text-[#b2c9da]">从战役日志查看每一天的部署与后果。</p>
+          {city.stage === "saved" && <RegisterVictory mode="city" id={city.id} />}
         </section>}
     </div>
   </>;
@@ -75,6 +80,7 @@ function CampaignBoard({ city, game }: Readonly<{ city: City; game: Game }>) {
 export function CityGame() {
   const game = useCampaign();
   const [training, setTraining] = useState(false);
+  const departure = useDeparture("city");
   if (training) return <><div className="mx-auto max-w-[1540px] px-4 pt-4 sm:px-7">
     <button className="rounded-lg border border-[#4a677a] px-3 py-1.5 text-sm text-cyan-100" onClick={() => setTraining(false)}>返回寒潮战役</button>
   </div><Workshop /></>;
@@ -85,6 +91,7 @@ export function CityGame() {
         <h1 className="font-display text-xl font-bold tracking-wide text-[#f3c790] sm:text-2xl">符文工坊 · 寒潮之城</h1>
         <div className="flex flex-wrap gap-2">
         <a href="#convoy" className="rounded-md border border-[#a4865c] px-3 py-1.5 text-sm text-[#f3c790] hover:bg-white/10">霜河护送</a>
+        <a href="#career" className="rounded-md border border-[#435b6c] px-3 py-1.5 text-sm text-[#d3e3ee] hover:bg-white/10">成长档案</a>
         <button type="button" disabled={busy !== null} onClick={() => setTraining(true)} className="shrink-0 rounded-md border border-[#435b6c] px-3 py-1.5 text-sm text-[#d3e3ee] hover:bg-white/10">符文训练</button>
         </div>
       </header>
@@ -100,9 +107,10 @@ export function CityGame() {
             {screen.kind === "opening" ? <p role="status">正在读取战役存档…</p>
               : screen.kind === "unavailable" ? <button type="button" onClick={game.retry} className="rounded-lg bg-[#efc38c] px-5 py-2.5 font-bold text-[#251a12]">重新连接</button>
               : <div className="flex flex-wrap items-center gap-3">
-                <button type="button" disabled={busy !== null} onClick={() => void game.start(true)}
+                <DeparturePicker departure={departure} disabled={busy !== null} />
+                <button type="button" disabled={busy !== null} onClick={() => void game.start(true, departure.selection)}
                   className="rounded-lg bg-[#efc38c] px-5 py-2.5 font-bold text-[#251a12] hover:bg-[#ffdbab]">{busy ? "正在开启…" : "高压挑战 · 8 天"}</button>
-                <button type="button" disabled={busy !== null} onClick={() => void game.start()}
+                <button type="button" disabled={busy !== null} onClick={() => void game.start(false, departure.selection)}
                   className="rounded-lg border border-[#91a7b5] px-5 py-2.5 font-medium text-[#e9f3f8] hover:bg-white/10">普通战役 · 6 天</button>
               </div>}
           </div>

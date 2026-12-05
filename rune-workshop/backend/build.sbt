@@ -24,7 +24,8 @@ lazy val convoy = project.in(file("convoy")).settings(
   libraryDependencies ++= runtimeDependencies,
   Compile / unmanagedSources ++= {
     val framework = baseDirectory.value.getParentFile / "src" / "main" / "scala" / "services" / "system" / "api"
-    Seq("APIMessage.scala", "APIMessageRouter.scala", "Endpoint.scala").map(framework / _)
+    Seq("APIMessage.scala", "APIMessageRouter.scala", "Endpoint.scala", "LocalMessageClient.scala",
+      "DepartureSelection.scala").map(framework / _)
   },
   Compile / mainClass := Some("services.convoy.ConvoyMain"),
   Compile / run / fork := true,

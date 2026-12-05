@@ -1,4 +1,5 @@
 import type { Action, Convoy } from "../../pages/Convoy/objects/Convoy";
+import type { Departure } from "../../features/career/objects/Career";
 
 type Message = "StartConvoyMessage" | "OpenConvoyMessage" | "ActConvoyMessage";
 type Reply = Readonly<{ convoy: Convoy | null; error: string | null }>;
@@ -14,7 +15,7 @@ async function send(message: Message, body: unknown, signal?: AbortSignal): Prom
   if (!response.ok) throw new Error("护送服务暂不可用，请稍后重试。");
   return response.json() as Promise<Reply>;
 }
-export const startConvoy = () => send("StartConvoyMessage", {});
+export const startConvoy = (departure: Departure) => send("StartConvoyMessage", departure);
 export const openConvoy = (id: string, signal: AbortSignal) => send("OpenConvoyMessage", { id }, signal);
 export const actConvoy = (convoy: Convoy, action: Action) =>
   send("ActConvoyMessage", { id: convoy.id, version: convoy.version, action });

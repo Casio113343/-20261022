@@ -7,6 +7,34 @@ import services.runes.objects.*
 import services.runes.utils.DispatchRules
 
 final class CityRulesSuite extends FunSuite:
+  test("generated normal and pressure schedules remain winnable and hide future turns") {
+    import ConverterMode.*
+    val normal = Vector((2, false, None), (0, false, None), (-2, false, None),
+      (1, false, None), (0, true, None), (0, false, None))
+    val pressure = Vector((1, false, None), (0, false, Some(Overdrive)), (-1, true, None),
+      (0, false, Some(Service)), (0, true, Some(Overdrive)), (0, false, None),
+      (1, false, Some(Overdrive)), (-1, true, None))
+    val samples = Vector(0L, -1L) ++ (1 to 128).map(index => index.toLong * -7046029254386353131L)
+    samples.foreach { entropy =>
+      Vector(false -> normal, true -> pressure).foreach { case (hard, tactics) =>
+        val start = CityRules.generate(hard, entropy)
+        val opening = CityRules.view("test", start)
+        assert(start.scenario.nonEmpty)
+        assertEquals(opening.state.scenario, None)
+        assertEquals(CityRules.view("test", CityRules.generate(hard, entropy)), opening)
+        val finalState = tactics.foldLeft(start) { case (state, (delta, coal, operation)) =>
+          val day = CityRules.day(state).getOrElse(fail("missing generated day"))
+          val hospital = if hard && day.number == 6 then math.min(3, day.spec.hospital) else day.spec.hospital
+          val plan = DispatchPlan(hospital, day.spec.pump, delta, coal, operation)
+          val reading = DispatchRules.evaluate(day.spec, plan).fold(error => fail(s"${day.number}: $error"), identity)
+          CityRules.settle(state, day, plan, reading)
+        }
+        assertEquals(CityRules.stage(finalState), CityStage.Saved)
+      }
+    }
+    assertNotEquals(CityRules.generate(false, 0L).scenario, CityRules.generate(false, -1L).scenario)
+  }
+
   test("high pressure has a winning eight-day strategy with maintenance and consecutive final supply") {
     import ConverterMode.*
     val plans = Vector(

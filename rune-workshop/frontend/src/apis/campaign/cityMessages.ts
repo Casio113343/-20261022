@@ -1,4 +1,5 @@
 import type { Assessment, City, Plan, TurnRecord } from "../../pages/City/objects/City";
+import type { Departure } from "../../features/career/objects/Career";
 
 type CityReply = Readonly<{ city: City | null; error: string | null }>;
 export type TurnReply = CityReply & Readonly<{ record: TurnRecord | null }>;
@@ -14,8 +15,8 @@ async function send<T>(message: Message, data: unknown, signal?: AbortSignal): P
   return response.json() as Promise<T>;
 }
 
-export function startCity(pressure: boolean): Promise<CityReply> {
-  return send(pressure ? "StartPressureCityMessage" : "StartCityMessage", {});
+export function startCity(pressure: boolean, departure: Departure): Promise<CityReply> {
+  return send(pressure ? "StartPressureCityMessage" : "StartCityMessage", departure);
 }
 export function openCity(id: string, signal: AbortSignal): Promise<CityReply> {
   return send("OpenCityMessage", { id }, signal);

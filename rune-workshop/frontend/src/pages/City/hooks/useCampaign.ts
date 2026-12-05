@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { adviseCity, deployTurn, openCity, previewTurn, startCity } from "../../../apis/campaign/cityMessages";
 import type { Assessment, City, Plan, TurnRecord } from "../objects/City";
+import type { Departure } from "../../../features/career/objects/Career";
 
 const saveKey = "rune-city:active";
 type Screen =
@@ -55,9 +56,9 @@ export function useCampaign() {
     } finally { setBusy(null); }
   }
 
-  function start(pressure = false) {
+  function start(pressure = false, departure: Departure = {}) {
     return perform("start", async () => {
-      const reply = await startCity(pressure);
+      const reply = await startCity(pressure, departure);
       if (!reply.city) throw new Error(reply.error ?? "无法开启战役。");
       remember(reply.city.id);
       setPreview(undefined);

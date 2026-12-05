@@ -7,17 +7,27 @@ import java.util.concurrent.ThreadLocalRandom
 import scala.util.Try
 import services.convoy.objects.*
 import services.convoy.tables.ConvoyTable
+import services.system.api.{DepartureSelection, LocalMessageClient}
 
-final case class ConvoyOperations(connection: Resource[IO, Connection]):
+final case class ConvoyOperations(connection: Resource[IO, Connection], career: LocalMessageClient):
   private def saved(id: String): IO[Option[(UUID, ConvoyState)]] =
     Try(UUID.fromString(id)).toOption.filter(_.toString == id) match
       case None => IO.pure(None)
       case Some(key) => connection.use(ConvoyTable.load(_, key)).map(_.map(key -> _))
 
-  def start: IO[ConvoyReply] = IO.delay((UUID.randomUUID(), ThreadLocalRandom.current().nextLong())).flatMap { case (key, entropy) =>
-    val state = ConvoyGenerator.generate(entropy)
-    connection.use(ConvoyTable.insert(_, key, state)).as(ConvoyReply(Some(ConvoyRules.view(key.toString, state)), None))
-  }
+  def start(selection: DepartureSelection): IO[ConvoyReply] =
+    DepartureSelection.authorize(selection, "convoy", career).flatMap {
+      case Left(error) => IO.pure(ConvoyReply(None, Some(error)))
+      case Right(perk) =>
+        IO.delay((UUID.randomUUID(), ThreadLocalRandom.current().nextLong())).flatMap { case (key, entropy) =>
+          val generated = ConvoyGenerator.generate(entropy)
+          val state = perk match
+            case Some("fuel") => generated.copy(fuel = generated.fuel + 1)
+            case Some("lining") => generated.copy(heat = generated.heat + 1)
+            case _ => generated
+          connection.use(ConvoyTable.insert(_, key, state)).as(ConvoyReply(Some(ConvoyRules.view(key.toString, state)), None))
+        }
+    }
 
   def open(id: String): IO[ConvoyReply] = saved(id).map {
     case Some((key, state)) => ConvoyReply(Some(ConvoyRules.view(key.toString, state)), None)

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { DeparturePicker, useDeparture } from "../../features/career/components/DeparturePicker";
+import { RegisterVictory } from "../../features/career/components/RegisterVictory";
 import { FieldControls } from "./components/FieldControls";
 import { RouteMap } from "./components/RouteMap";
 import { samePosition } from "./functions/map";
@@ -36,6 +38,7 @@ function Field({ convoy, busy, onAction }: Readonly<{ convoy: Convoy; busy: bool
             <summary className="cursor-pointer">查看行动记录</summary>
             <ol className="mt-2 list-decimal space-y-1 pl-5">{convoy.log.slice(0, -1).map((entry, index) => <li key={index}>{entry}</li>)}</ol>
           </details>}
+          {convoy.stage === "delivered" && <RegisterVictory mode="convoy" id={convoy.id} />}
         </section>
       </div>
     </div>
@@ -45,21 +48,24 @@ function Field({ convoy, busy, onAction }: Readonly<{ convoy: Convoy; busy: bool
 export function ConvoyGame() {
   const game = useConvoy();
   const [restart, setRestart] = useState(false);
+  const departure = useDeparture("convoy");
   const { view, busy } = game;
   return <main className="min-h-screen bg-[#101922] text-[#eff5fc]">
     <div className="mx-auto max-w-[1360px] px-4 pb-10 sm:px-7">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#536172] py-4">
         <h1 className="font-display text-xl font-bold tracking-wide text-[#f1cc99] sm:text-2xl">霜河护送</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {view.kind === "ready" && <button type="button" disabled={busy} onClick={() => setRestart((value) => !value)}
             className="rounded-md border border-[#536172] px-3 py-1.5 text-sm hover:bg-white/10">新护送</button>}
           <a href="#" className="rounded-md border border-[#536172] px-3 py-1.5 text-sm hover:bg-white/10">返回寒潮战役</a>
+          <a href="#career" className="rounded-md border border-[#536172] px-3 py-1.5 text-sm hover:bg-white/10">成长档案</a>
         </div>
       </header>
       {game.error && <p role="alert" className="mb-3 rounded-lg border border-orange-300/40 bg-orange-300/10 p-3 text-sm text-orange-100">{game.error}</p>}
       {restart && view.kind === "ready" && <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#536172] bg-[#18222f] p-3 text-sm">
         <span>开始新护送会生成新的路况、暴雪时机和初始物资。</span>
-        <button type="button" disabled={busy} onClick={() => { setRestart(false); void game.start(); }}
+        <DeparturePicker departure={departure} disabled={busy} />
+        <button type="button" disabled={busy} onClick={() => { setRestart(false); void game.start(departure.selection); }}
           className="rounded bg-[#e9c28c] px-3 py-1 text-[#2b2015]">开始新护送</button>
         <button type="button" onClick={() => setRestart(false)} className="rounded border border-[#536172] px-3 py-1">取消</button>
       </div>}
@@ -70,8 +76,9 @@ export function ConvoyGame() {
           <div className="space-y-3 p-6 sm:p-9">
             <h2 className="font-display text-3xl font-bold sm:text-5xl">把药品送过霜河</h2>
             <p className="max-w-lg text-[#dfebf4]">带着三箱药品出发。绕远会耗燃料，抄近路可能压裂冰面。留意暴雪，至少把两箱完好药品送到医院。</p>
+            {view.kind === "landing" && <DeparturePicker departure={departure} disabled={busy} />}
             {view.kind === "loading" ? <p role="status">正在读取护送存档…</p> :
-              <button type="button" disabled={busy} onClick={() => view.kind === "unavailable" ? game.retry() : void game.start()}
+              <button type="button" disabled={busy} onClick={() => view.kind === "unavailable" ? game.retry() : void game.start(departure.selection)}
                 className="rounded-lg bg-[#e9c28c] px-5 py-2.5 font-bold text-[#2b2015] hover:bg-[#fbdbaa]">
                 {view.kind === "unavailable" ? "重新连接护送服务" : busy ? "正在出发…" : "开始护送"}
               </button>}

@@ -25,7 +25,7 @@ object CityServers:
   def campaign = Resource.eval(CityDatabase.fromEnv).flatMap { database =>
     Resource.eval(database.connection.use(CityTableInitializer.initialize)).flatMap { _ =>
       Resource.fromAutoCloseable(IO.delay(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build())).flatMap { client =>
-        val operations = CampaignOperations(database, LocalMessageClient(client, 8198), LocalMessageClient(client, 8196))
+        val operations = CampaignOperations(database, LocalMessageClient(client, 8198), LocalMessageClient(client, 8196), LocalMessageClient(client, 8200))
         server(port"8197", CampaignRoutes.apiMessages(operations))
       }
     }

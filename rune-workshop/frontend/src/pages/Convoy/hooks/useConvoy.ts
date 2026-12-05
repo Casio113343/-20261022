@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { actConvoy, openConvoy, startConvoy } from "../../../apis/convoy/convoyMessages";
 import type { Action, Convoy } from "../objects/Convoy";
+import type { Departure } from "../../../features/career/objects/Career";
 
 const saveKey = "rune-convoy:active";
 type View = { kind: "loading" } | { kind: "landing" } | { kind: "unavailable" } | { kind: "ready"; convoy: Convoy };
@@ -52,6 +53,6 @@ export function useConvoy() {
     setRetryKey((current) => current + 1);
   }
 
-  return { view, busy, error, retry, start: () => perform(startConvoy),
+  return { view, busy, error, retry, start: (departure: Departure = {}) => perform(() => startConvoy(departure)),
     act: (convoy: Convoy, action: Action) => perform(() => actConvoy(convoy, action)) };
 }
