@@ -81,9 +81,12 @@ export function CityGame() {
   const { screen, busy, error } = game;
   return <main className="min-h-screen bg-[#101921] text-[#e9f3f8]">
     <div className="mx-auto max-w-[1460px] px-4 pb-10 sm:px-7">
-      <header className="mb-5 flex items-center justify-between gap-3 border-b border-[#324551] py-4">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#324551] py-4">
         <h1 className="font-display text-xl font-bold tracking-wide text-[#f3c790] sm:text-2xl">符文工坊 · 寒潮之城</h1>
+        <div className="flex flex-wrap gap-2">
+        <a href="#convoy" className="rounded-md border border-[#a4865c] px-3 py-1.5 text-sm text-[#f3c790] hover:bg-white/10">霜河护送</a>
         <button type="button" disabled={busy !== null} onClick={() => setTraining(true)} className="shrink-0 rounded-md border border-[#435b6c] px-3 py-1.5 text-sm text-[#d3e3ee] hover:bg-white/10">符文训练</button>
+        </div>
       </header>
       {screen.kind === "ready" ? <CampaignBoard key={screen.city.id} city={screen.city} game={game} />
         : <section className="relative isolate grid min-h-[490px] items-end overflow-hidden rounded-2xl border border-[#324551] sm:min-h-[560px]">
