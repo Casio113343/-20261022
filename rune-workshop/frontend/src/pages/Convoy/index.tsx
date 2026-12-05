@@ -58,7 +58,7 @@ export function ConvoyGame() {
       </header>
       {game.error && <p role="alert" className="mb-3 rounded-lg border border-orange-300/40 bg-orange-300/10 p-3 text-sm text-orange-100">{game.error}</p>}
       {restart && view.kind === "ready" && <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#536172] bg-[#18222f] p-3 text-sm">
-        <span>开始新护送并切换当前存档。</span>
+        <span>开始新护送会生成新的路况、暴雪时机和初始物资。</span>
         <button type="button" disabled={busy} onClick={() => { setRestart(false); void game.start(); }}
           className="rounded bg-[#e9c28c] px-3 py-1 text-[#2b2015]">开始新护送</button>
         <button type="button" onClick={() => setRestart(false)} className="rounded border border-[#536172] px-3 py-1">取消</button>

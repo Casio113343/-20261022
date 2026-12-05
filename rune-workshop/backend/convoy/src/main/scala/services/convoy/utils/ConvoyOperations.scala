@@ -14,8 +14,8 @@ final case class ConvoyOperations(connection: Resource[IO, Connection]):
       case None => IO.pure(None)
       case Some(key) => connection.use(ConvoyTable.load(_, key)).map(_.map(key -> _))
 
-  def start: IO[ConvoyReply] = IO.delay((UUID.randomUUID(), ThreadLocalRandom.current().nextBoolean())).flatMap { case (key, fragileNorth) =>
-    val state = ConvoyRules.initial(fragileNorth)
+  def start: IO[ConvoyReply] = IO.delay((UUID.randomUUID(), ThreadLocalRandom.current().nextLong())).flatMap { case (key, entropy) =>
+    val state = ConvoyGenerator.generate(entropy)
     connection.use(ConvoyTable.insert(_, key, state)).as(ConvoyReply(Some(ConvoyRules.view(key.toString, state)), None))
   }
 

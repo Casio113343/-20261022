@@ -7,4 +7,5 @@ export type Tile = Readonly<{ position: Position; terrain: Terrain; ice: "fragil
 export type Convoy = Readonly<{
   id: string; position: Position; version: number; fuel: number; heat: number; hull: number; cargo: number;
   stage: "travel" | "delivered" | "lost"; weather: string; deadline: number; tiles: readonly Tile[]; log: readonly string[];
+  depotFuel: number; shelterHeat: number;
 }>;

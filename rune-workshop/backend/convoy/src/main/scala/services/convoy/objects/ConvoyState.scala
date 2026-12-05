@@ -12,5 +12,6 @@ final case class ConvoyState(
   fragileIce: Vector[Position],
   observed: Vector[Position],
   serviced: Vector[Position],
-  log: Vector[String]
+  log: Vector[String],
+  scenario: Option[ConvoyScenario] = None
 ) derives Codec.AsObject
