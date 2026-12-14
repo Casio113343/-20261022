@@ -1,1 +1,2 @@
 /course-source/lec6.pptx filter=lfs diff=lfs merge=lfs -text
+course-source/lec1.pptx filter=lfs diff=lfs merge=lfs -text
