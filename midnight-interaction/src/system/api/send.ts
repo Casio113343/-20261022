@@ -1,4 +1,4 @@
-export async function send<T>(name:'CreateBoard'|'LoadBoard'|'SaveBoard',data:unknown):Promise<T>{
+export async function send<T>(name:'CompareTracks'|'CreateBoard'|'LoadBoard'|'SaveBoard',data:unknown):Promise<T>{
   const res=await fetch('/api/'+name.toLowerCase()+'api',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)
   })

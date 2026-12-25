@@ -5,7 +5,6 @@ import services.board.objects.*
 private[board] object Rules:
   private val cast = Set("许穗","邵野","闻夏","顾衡")
   private val answers = Vector(Set("仍然活着","已经死亡"),Set("可以返回","无法返回"),cast)
-  private val flashes = Vector(12,14,19,22,24,28)
   private val visible = Map(14 -> Set("顾衡","闻夏","邵野"), 24 -> Set("许穗","闻夏","邵野"))
 
   val initial: BoardState = BoardState(
@@ -13,9 +12,7 @@ private[board] object Rules:
     Vector.fill(3)(Layout(Vector(Point(23,24), Point(77,24), Point(23,76), Point(77,76)),
       1, Point(0,0), Vector.empty)), Vector.empty, None)
 
-  def aligned(start: Int): Boolean =
-    start >= 0 && start <= 25 &&
-      flashes.filter(t => t >= start && t <= start+10) == Vector(2,4,8).map(_+start)
+  def aligned(start: Int): Boolean = Alignment.exactSeconds(start)
 
   private def validLayout(l: Layout): Boolean =
     l.zoom >= 0.65 && l.zoom <= 2 && l.pan.x.abs <= 160 && l.pan.y.abs <= 160 &&

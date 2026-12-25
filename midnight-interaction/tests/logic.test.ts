@@ -1,3 +1,4 @@
+import {inspect,lit,upperLights,lastOrigin,timecode} from '../src/pages/Desk/functions/frames.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {compareTracks, maxOffset, facesAt, witnesses} from '../src/pages/Desk/functions/timing.ts'
@@ -30,4 +31,15 @@ test('单猜、错帧、缺前提、误用道具均无法指认',()=>{
   }
   assert.equal(claim.links.length,3)
   assert.deepEqual(witnesses.filter(answer=>assess(2,{...claim,answer},true,20)[0]),['顾衡'])
+})
+
+test('双轨帧差与时间码',()=>{
+  const accepted=Array.from({length:lastOrigin+1},(_,i)=>i).filter(i=>inspect(i).canonical!==null)
+  assert.deepEqual(accepted,[499,500,501])
+  assert.deepEqual(inspect(250).rows.map(row=>row.delta),[0,0,25])
+  assert.equal(timecode(99),'03:24')
+  assert.equal(timecode(100),'04:00')
+  assert.equal(lit(upperLights,599),false)
+  assert.equal(lit(upperLights,600),true)
+  assert.throws(()=>inspect(.5))
 })

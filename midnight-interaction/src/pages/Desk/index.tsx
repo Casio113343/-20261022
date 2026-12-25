@@ -28,6 +28,6 @@ export function Desk({online}:{readonly online:boolean}){
       arrange={l=>setDraft(old=>({...old,layouts:old.layouts.map((a,i)=>q===i?l:a)}))}
       edit={value=>setDraft(old=>({...old,notes:old.notes.map((n,i)=>i===q?value:n)}))}/></div>
     <div hidden={tab!==1}><Stage pinned={stage} onPin={r=>{if(!stage)setDraft(old=>({...old,routes:r}));back(1)}}/></div>
-    <div hidden={tab!==2}><Timeline active={tab===2} pinned={offset!==undefined} onPin={value=>{setDraft(old=>({...old,offset:value}));back(2)}}/></div>
+    <div hidden={tab!==2}><Timeline userToken={session?.key} active={tab===2} pinned={offset!==undefined} onPin={value=>{setDraft(old=>({...old,offset:value}));back(2)}}/></div>
   </main>
 }
