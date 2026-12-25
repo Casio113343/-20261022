@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@layer base {
+  body { @apply bg-[#102224] text-[#f4ecdb] font-sans; }
+  button:not(:disabled), select { @apply cursor-pointer; }
+  button:disabled { @apply opacity-45; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+}
+@layer components {
+  .btn { @apply border border-white/25 bg-white/5 rounded px-3 py-2 text-sm font-medium hover:bg-white/15; }
+  .btn.primary { @apply bg-[#efbf7b] text-[#152829] border-transparent font-bold hover:bg-[#ffda9d]; }
+  .mono { @apply font-mono tabular-nums; }
+  .panel { @apply rounded-lg bg-[#162f30] border border-white/15; }
+  .label { @apply text-xs text-[#a8beb6] tracking-widest; }
+}
