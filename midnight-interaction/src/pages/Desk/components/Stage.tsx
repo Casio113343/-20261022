@@ -1,9 +1,9 @@
 import { useReducer, useState, type PointerEvent } from 'react'
-import { advanceStage, openStage, stagePrompt, type Experiment, type Action } from '../functions/stage'
+import { advanceStage, openStage, stagePrompt, type TestRoute, type Experiment, type Action } from '../functions/stage'
 
 type Drag = Readonly<{ id: number; origin: number; scale: number; delta: number }>
 type ExhibitProps = Readonly<{ trial: Experiment; act: (action: Action) => void }>
-type StageProps = Readonly<{ onPin: () => void; pinned: boolean }>
+type StageProps = Readonly<{ onPin: (routes:readonly TestRoute[]) => void; pinned: boolean }>
 
 function Theatre() {
   return <>
@@ -197,7 +197,7 @@ export function Stage({ onPin, pinned }: StageProps) {
           </div>
         ))}
       </div>
-      <button className={complete || pinned ? 'btn primary' : 'btn'} disabled={!complete && !pinned} onClick={onPin}>
+      <button className={complete || pinned ? 'btn primary' : 'btn'} disabled={!complete && !pinned} onClick={()=>onPin(results)}>
         {pinned ? '回到白板' : '把实验记录钉上白板'}
       </button>
     </section>

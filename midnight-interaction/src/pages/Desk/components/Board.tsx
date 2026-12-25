@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {Wall} from './Wall'
+import type {Layout,Snapshot} from '../objects/BoardState'
 import {questions,assess,toggle,type Theory,type Topic} from '../functions/proof'
 import {witnesses} from '../functions/timing'
 
@@ -9,55 +10,32 @@ const cards=[
 ] as const
 const prompts=['零点后第 5 秒，沈砚怎样了？','不打开正门，人能随机关返回吗？','谁在台下亲手袭击了沈砚？']
 const answers=[['已经死亡','仍然活着'],['可以返回','无法返回'],witnesses] as const
-type Props=Readonly<{q:Topic;select:(q:Topic)=>void;stage:boolean;offset?:number;go:(i:number)=>void;notes:readonly Theory[];edit:(t:Theory)=>void}>
-export function Board({q,select,stage,offset,go,notes,edit}:Props){
-  const [moving,move]=useState<Readonly<{i:number;x:number;y:number}>>()
+type Props=Readonly<{layout:Layout;arrange:(l:Layout)=>void;server?:Snapshot;online:boolean;q:Topic;select:(q:Topic)=>void;stage:boolean;offset?:number;go:(i:number)=>void;notes:readonly Theory[];edit:(t:Theory)=>void}>
+export function Board({layout,arrange,server,online,q,select,stage,offset,go,notes,edit}:Props){
   const t=notes[q]!
-  const [good,message]=assess(q,t,stage,offset)
+  const verdict=(i:Topic,n:Theory):readonly [boolean,string]=>online
+    ?[server?.verdicts[i]?.passed??false,server?.verdicts[i]?.message??'等待后端核验']
+    :assess(i,n,stage,offset)
+  const [good,message]=verdict(q,t)
   const passed=t.checked&&good
-  const complete=notes.every((n,i)=>n.checked&&assess(i as Topic,n,stage,offset)[0])
+  const complete=notes.every((n,i)=>n.checked&&verdict(i as Topic,n)[0])
   const flip=(i:number)=>edit(toggle(t,i))
   return <div className="grid gap-4 lg:grid-cols-[1fr_306px]">
     <div className="panel overflow-hidden">
-      <div className="grid grid-cols-3 text-sm">{questions.map((name,i)=><button key={name} className={'py-4 border-b-2 '+(q===i?'text-[#efbf7b] border-current':'border-transparent')} onClick={()=>select(i as Topic)}>{notes[i]?.checked&&assess(i as Topic,notes[i]!,stage,offset)[0]?'✓ ':i+1+'　'}{name}</button>)}</div>
-      <div className="relative h-[585px] sm:h-[490px] bg-[#322e28] bg-[radial-gradient(#726252_0.8px,transparent_0.8px)] bg-size-[13px_13px] shadow-inner">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full pointer-events-none">
-          {[...t.links,...(moving?[moving.i]:[])].map((i,j)=><line key={j} x1={i%2?78:22} y1={i<2?32:68} x2={moving?.i===i?moving.x:50} y2={moving?.i===i?moving.y:50} stroke="#f06751" strokeWidth="3" vectorEffect="non-scaling-stroke"/>)}
-        </svg>
-        {cards[q].map(([ref,title,body],i)=>{
-          const locked=i===1&&((q===1&&!stage)||(q===2&&offset===undefined))
-          const linked=t.links.includes(i)
-          return <button key={ref} aria-pressed={linked} style={{left:i%2?'56%':'4%',top:i<2?'4%':'68%',rotate:i%3===0?'-1deg':'1deg'}}
-            className={'absolute h-[28%] w-[40%] sm:px-5 px-2 py-1 text-left shadow-lg touch-none '+(locked?'bg-[#19413e] text-[#efbf7b] border border-dashed':(linked?'bg-[#ffe4bc] ring-2 ring-[#ea725c]':'bg-[#f4edda] hover:bg-white')+' text-[#213132]')}
-            onPointerDown={e=>{if(!locked){e.currentTarget.setPointerCapture(e.pointerId);move({i,x:i%2?78:22,y:i<2?32:68})}}}
-            onPointerMove={e=>{if(moving?.i===i){const box=e.currentTarget.parentElement!.getBoundingClientRect();move({i,x:(e.clientX-box.left)*100/box.width,y:(e.clientY-box.top)*100/box.height})}}}
-            onPointerUp={e=>{if(!moving)return
-              const target=document.elementFromPoint(e.clientX,e.clientY)
-              if(target?.closest('[data-goal]')||e.currentTarget.contains(target))flip(i)
-              move(undefined)}}
-            onLostPointerCapture={()=>move(undefined)}
-            onClick={e=>{if(locked)go(q);else if(e.detail===0)flip(i)}}>
-            <span className="block text-xs opacity-75">{ref} {linked?'· 已连':''}</span>
-            <strong className="block my-1 text-base sm:text-xl font-serif">{locked?'取回记录 →':title}</strong>
-            <span className="block text-xs sm:text-sm leading-relaxed">{locked?(q===1?'去舞台完成两种实验':'去双轨比对回执灯'):body}</span>
-            <i className={'absolute left-1/2 size-4 -translate-x-1/2 rounded-full border-2 border-black/20 shadow-md '+(i<2?'-bottom-2 ':'-top-2 ')+(linked?'bg-red-600':'bg-[#cf9757]')}/>
-          </button>
-        })}
-        <div data-goal className="absolute top-1/2 left-1/2 w-[80%] max-w-84 -translate-1/2 rounded border border-[#efbf7b] bg-[#102224] p-4 text-center shadow-lg">
-          <span className="label">{passed?'已核验':'待证推论'}　/　{t.links.length} 条线</span>
-          <p className="mt-1 text-lg font-bold text-[#efbf7b]">{t.answer||prompts[q]}</p>
-        </div>
-      </div>
+      <div className="grid grid-cols-3 text-sm">{questions.map((name,i)=><button key={name} className={'py-4 border-b-2 '+(q===i?'text-[#efbf7b] border-current':'border-transparent')} onClick={()=>select(i as Topic)}>{notes[i]?.checked&&verdict(i as Topic,notes[i]!)[0]?'✓ ':i+1+'　'}{name}</button>)}</div>
+      <Wall key={q} cards={cards[q]} {...{layout,arrange,passed,flip}} links={t.links} goal={t.answer||prompts[q]!}
+        locked={q===1&&!stage||q===2&&offset===undefined} unlock={()=>go(q)}/>
     </div>
     <aside className="panel flex flex-col gap-4 p-5">
       <div className="label">调查笔记　/　0{q+1}</div>
       <h2 className="text-xl font-bold">{prompts[q]}</h2>
-      <p className="text-sm leading-6 text-[#a8beb6]">点击卡片，或把它拖到中心引出红线。只连能支持判断的材料，再点一次撤线。</p>
+      <p className="text-sm leading-6 text-[#a8beb6]">拖纸片移动，拖图钉到另一张卡建立关联，拖到推论或点纸片作为依据。重复连接可撤线。拖空处平移，滚轮缩放。</p>
+      {q===0&&<small className="label">配图为情境重现，核验以卡面记录为准。</small>}
       <div className="grid grid-cols-2 gap-2">{answers[q].map(a=><button key={a} aria-pressed={t.answer===a} className={'btn '+(t.answer===a?'primary':'')} onClick={()=>edit({...t,answer:a,checked:false})}>{a}</button>)}</div>
       <div aria-live="polite" className="min-h-24 border-y border-white/15 py-4 text-sm leading-6">
         {t.checked?<span className={good?'text-[#8ad5bc]':'text-[#efbf7b]'}>{message}</span>:<span>{['先分清「倒下」和「死亡」。','模型可以验证哪一种可能？','把击打瞬间能明确在场的人逐一排除。'][q]}</span>}
       </div>
-      {complete&&<p className="text-[#8ad5bc]">三项推论均已核验。样机到此结束，座椅下的信留给正式版。</p>}
+      {complete&&<p className="text-[#8ad5bc]">三项推论均已核验。直接袭击者已确认，动机仍需另行核实。</p>}
       <div className="mt-auto flex gap-2">
         <button className="btn" disabled={!t.links.length} onClick={()=>flip(t.links[t.links.length-1]!)}>撤一线</button>
         <button className="btn primary flex-1" onClick={()=>passed&&!complete?select(((q+1)%3) as Topic):edit({...t,checked:true})}>{passed&&!complete?'下一项 →':'核验推论'}</button>

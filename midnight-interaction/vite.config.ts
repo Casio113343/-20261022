@@ -23,5 +23,6 @@ function offlinePage(): Plugin {
 }
 export default defineConfig({
   plugins: [tailwindcss(), offlinePage()],
-  build: { modulePreload: false, target: "es2022" },
+  server: {proxy:{"/api":"http://127.0.0.1:8216"}},
+  build: { assetsInlineLimit:5000000, modulePreload: false, target: "es2022" },
 })
